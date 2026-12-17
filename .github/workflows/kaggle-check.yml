@@ -25,7 +25,7 @@ jobs:
           {"id": "$KAGGLE_USERNAME/gpu-check", "title": "gpu-check", "code_file": "check.py", "language": "python",
            "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true}
           EOF
-          kaggle kernels push -p . || exit 1
+          kaggle kernels push -p . --accelerator NvidiaTeslaT4 || exit 1
           for i in $(seq 1 60); do
             s=$(kaggle kernels status "$KAGGLE_USERNAME/gpu-check" 2>&1); echo "$s"
             echo "$s" | grep -qiE 'complete|error|cancel' && break; sleep 15
