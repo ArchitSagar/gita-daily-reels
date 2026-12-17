@@ -24,6 +24,9 @@ with a story and a modern-day lesson. Today's date is the run date (YYYY-MM-DD, 
      3. story (pose story): a short story or example that illustrates the shloka. `show` = "".
      4. modern (pose explain): one practical way to apply it today (work, stress, relationships, decisions).
      5. closing (pose smile): one-line takeaway or a question to comment on, end with "जय श्री कृष्ण।"
+   - hook and story also get `motion`: one English sentence describing how Madhav moves in that pose
+     for an AI video clip (gestures, expression, blink, gentle camera move). Describe only Madhav and
+     small natural motion — no other people, no walking out of frame, no text.
    - `say` is Hinglish: Hindi in Devanagari, English words in Latin script. Calm, warm, respectful.
    - TOTAL spoken words across all `say` fields: 100-125 (the reel must stay under 60 seconds).
    - `caption`: 2-3 lines plus the comment question. `hashtags`: 5-8. `youtube_title`: Roman Hinglish, under 70 characters.

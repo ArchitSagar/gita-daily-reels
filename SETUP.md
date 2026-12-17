@@ -42,6 +42,11 @@ Repo -> Settings -> Environments -> New environment `production` -> **Required r
    with it: the Page `access_token` there never expires -> `FB_PAGE_TOKEN`, Page `id` -> `FB_PAGE_ID`.
 5. `GET /<FB_PAGE_ID>?fields=instagram_business_account` -> that id -> `IG_USER_ID`.
 
+## 5b. Moving clips of Madhav (optional, free)
+Hook and story get a 5-second AI motion clip from a free Hugging Face video model; if it's busy or out of
+quota that day, the reel uses the animated picture instead. For your own daily quota: huggingface.co ->
+sign up -> Settings -> Access Tokens -> New token (Read) -> secret `HF_TOKEN`.
+
 ## 6. Daily brain (Claude cloud routine)
 In Claude Code: ask Claude to "schedule a daily cloud task at 6:00 IST on this repo using ROUTINE_PROMPT.md".
 It connects the repo through the Claude GitHub app.

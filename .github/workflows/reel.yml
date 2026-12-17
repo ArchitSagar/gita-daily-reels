@@ -35,7 +35,15 @@ jobs:
           cache: pip
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: remotion/package-lock.json
+      - run: npm ci --prefix remotion
       - run: python pipeline/render.py content/${{ steps.pick.outputs.day }}.json out/reel.mp4
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }} # optional: free Hugging Face token = own daily GPU quota for the AI clips
       - uses: actions/upload-artifact@v4
         with:
           name: reel
