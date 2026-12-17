@@ -49,7 +49,6 @@ try:
                                                    subfolder=sub, torch_dtype=torch.float16).to(dev)
         experts.append(m)
         gc.collect()
-    add_hook_to_module(experts[1], AlignDevicesHook(execution_device=torch.device("cuda:1"), io_same_device=True))
     te = UMT5EncoderModel.from_pretrained(MID, subfolder="text_encoder", torch_dtype=torch.bfloat16)  # CPU, used once
     vae = AutoencoderKLWan.from_pretrained(base, subfolder="vae", torch_dtype=torch.float32)
     pipe = WanImageToVideoPipeline.from_pretrained(base, transformer=experts[0], transformer_2=experts[1], text_encoder=te,
@@ -64,6 +63,8 @@ try:
     pipe.load_lora_weights(LORA, weight_name=pick(LORA, lora_dir.lower() + "/low_noise_model.safetensors"), adapter_name="lo",
                            load_into_transformer_2=True)
     t["lora_s"] = round(time.time() - s)
+    # after LoRA: diffusers treats any accelerate hook as cpu-offload and re-offloads, which breaks GGUF weights
+    add_hook_to_module(experts[1], AlignDevicesHook(execution_device=torch.device("cuda:1"), io_same_device=True))
 
     s = time.time()
     with torch.no_grad():
@@ -81,5 +82,5 @@ try:
     t["mean_pixel"] = float(frames.mean()) if hasattr(frames, "mean") else None  # ~0 means black (fp16 overflow)
     export_to_video(frames, f"{OUT}/clip.mp4", fps=16)
 except Exception:
-    t["error"] = traceback.format_exc()[-2500:]
+    t["error"] = traceback.format_exc()[:1200] + " ... " + traceback.format_exc()[-1500:]
 save()
