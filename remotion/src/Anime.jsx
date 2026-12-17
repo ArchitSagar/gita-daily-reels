@@ -1,7 +1,8 @@
 // 30s anime-style reel: every line is a moving scene (camera, weather, light) with Meera/Madhav acting.
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Easing, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Toon} from './Toon';
+import {Layer, Rain, Embers, Rays, Dust} from './Depth';
 
 export const AFPS = 30;
 const PAUSE = 8;
@@ -16,6 +17,16 @@ export const animeFrames = (lines) => lines.reduce((a, l) => a + frames(l), 0);
 const mouthAt = (words, t) => {
   const w = words.find((x) => t >= x[0] && t <= x[1] + 0.04);
   return w ? 0.25 + 0.65 * Math.abs(Math.sin((t - w[0]) * 24)) : 0;
+};
+
+// which mouth shape the current letter needs: o (round), e (wide), m (closed), else a (open)
+const VIS = [[/[ोौूुउऊओऔoOuU]/, 'o'], [/[ीिेैइईएऐeEiIyY]/, 'e'], [/[मपबभmpbMPB]/, 'm']];
+const visemeAt = (words, t) => {
+  const w = words.find((x) => t >= x[0] && t <= x[1] + 0.04);
+  if (!w) return 'a';
+  const ch = Array.from(w[2]);
+  const c = ch[Math.min(ch.length - 1, Math.floor(((t - w[0]) / Math.max(0.05, w[1] - w[0])) * ch.length))];
+  return (VIS.find(([r]) => r.test(c)) || [0, 'a'])[1];
 };
 
 const Full = ({children, style}) => (
@@ -366,6 +377,59 @@ function Duo({f, dur, line, t, night}) {
   );
 }
 
+// ---------- painted anime background (depth layers) + acting characters + film shots ----------
+function Painted({f, dur, line, t}) {
+  const p = Easing.bezier(0.33, 0, 0.2, 1)(Math.min(1, f / dur));
+  const meeraTalks = line.who === 'meera';
+  const rim = line.rim || '#ffd9a0';
+  const close = line.shot === 'duo' && dur > 70 && f > dur * 0.45; // cut from two-shot to over-the-shoulder close-up
+  const speak = {mouth: mouthAt(line.words, t), viseme: visemeAt(line.words, t), expr: line.expr, gesture: line.gesture};
+  const C = (who, props) => <Toon who={who} f={who === 'madhav' ? f + 17 : f} rim={rim} wind={line.wind || 0} {...props}/>;
+  const listen = (who) => ({expr: who === 'meera' ? 'smile' : 'calm', look: who === 'meera' ? 0.9 : -0.9, nod: 1,
+    gesture: who === 'meera' ? line.listen : undefined});
+  const hit = spring({frame: f - dur * 0.35, fps: AFPS, config: {damping: 10}});
+  const dir = meeraTalks ? -1 : 1;
+  return (
+    <AbsoluteFill style={{background: '#000'}}>
+      <AbsoluteFill style={{filter: close ? 'blur(4px)' : 'none'}}>
+        <Layer src={`${line.bg}_far.png`} k={0.15} p={p} dir={dir} f={f}/>
+        <Layer src={`${line.bg}_mid.png`} k={0.55} p={p} dir={dir} f={f}/>
+        <Layer src={`${line.bg}_near.png`} k={1} p={p} dir={dir} f={f}/>
+      </AbsoluteFill>
+      {line.fx === 'rain' && <Rain f={f}/>}
+      <AbsoluteFill style={{filter: `drop-shadow(0 0 16px ${rim}99) saturate(1.05)`,
+        transform: `scale(${close ? lin(f, dur * 0.45, dur, 1.02, 1.08) : lin(f, 0, dur, 1, 1.05)})`}}>
+        {line.shot === 'solo' && <Place x={40} y={560}>{C(line.who, {...speak, look: 0.15, width: 1000})}</Place>}
+        {line.shot === 'duo' && !close && (
+          <>
+            <Place x={10} y={780}>{C('meera', meeraTalks ? {...speak, look: 0.35, width: 640} : {...listen('meera'), width: 640})}</Place>
+            <Place x={440} y={800}>{C('madhav', meeraTalks ? {...listen('madhav'), width: 640} : {...speak, look: -0.35, width: 640})}</Place>
+          </>
+        )}
+        {close && (
+          <>
+            <Place x={90} y={520}>{C(line.who, {...speak, look: meeraTalks ? 0.3 : -0.3, width: 900})}</Place>
+            <Place x={meeraTalks ? 600 : -560} y={880} style={{filter: 'blur(10px) brightness(0.3)'}}>
+              {C(meeraTalks ? 'madhav' : 'meera', {...listen(meeraTalks ? 'madhav' : 'meera'), gesture: undefined, width: 1100})}
+            </Place>
+          </>
+        )}
+      </AbsoluteFill>
+      {line.fx === 'embers' && <Embers f={f}/>}
+      {line.fx === 'dust' && <><Rays f={f}/><Dust f={f}/><Embers f={f} color="#ffcf7a"/></>}
+      {line.show && line.scene !== 'shloka' && (
+        <div style={{position: 'absolute', top: 230, left: 60, right: 60, textAlign: 'center', fontFamily: FONT, fontWeight: 900,
+          fontSize: line.expr === 'worried' ? 130 : 78, color: line.expr === 'worried' ? '#ff4d4d' : '#fff',
+          textShadow: line.expr === 'worried' ? '0 0 30px rgba(255,60,60,.8), 0 8px 0 #4a0000' : '0 6px 24px rgba(120,40,0,.7)',
+          opacity: f > dur * 0.35 ? 1 : 0, transform: `scale(${0.4 + hit * 0.6}) rotate(${line.expr === 'worried' ? -4 : 0}deg)`}}>{line.show}</div>
+      )}
+      <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.3,
+        background: `radial-gradient(circle at ${30 + 40 * Math.sin(f / 50)}% ${20 + 10 * Math.cos(f / 40)}%, ${rim}, transparent 45%)`}}/>
+      <Vignette o={0.6}/>
+    </AbsoluteFill>
+  );
+}
+
 const SCENES = {
   office: Office, ghat: Ghat, kurukshetra: Kurukshetra, shloka: Shloka,
   terrace: (p) => <Duo {...p} night/>, sunrise: (p) => <Duo {...p} night={false}/>,
@@ -395,7 +459,7 @@ function Caption({line, t}) {
 function Scene({line, dur}) {
   const f = useCurrentFrame();
   const t = f / AFPS;
-  const S = SCENES[line.scene];
+  const S = line.bg ? Painted : SCENES[line.scene];
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <S f={f} dur={dur} line={line} t={t}/>

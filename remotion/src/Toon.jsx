@@ -54,12 +54,20 @@ const Brow = ({x, y, side, tilt, lift, meera}) => (
   </g>
 );
 
-function Mouth({o, expr}) {
+function Mouth({o, expr, shape = 'a'}) {
   const curve = expr === 'smile' ? 9 : expr === 'worried' ? -6 : 3;
-  if (o < 0.05) {
+  if (o < 0.05 || shape === 'm') {
     return <path d={`M-24,0 Q0,${curve} 24,0`} stroke="#6b2a22" strokeWidth={4.5} fill="none" strokeLinecap="round"/>;
   }
-  const d = 6 + 26 * o, w = 21 + 6 * o;
+  if (shape === 'o') {
+    return (
+      <g>
+        <ellipse cx={0} cy={6} rx={10 + 5 * o} ry={6 + 15 * o} fill="#4a1414"/>
+        <ellipse cx={0} cy={11 + 7 * o} rx={6} ry={2 + 4 * o} fill="#c45c5c"/>
+      </g>
+    );
+  }
+  const d = shape === 'e' ? 4 + 11 * o : 6 + 26 * o, w = shape === 'e' ? 27 + 6 * o : 21 + 6 * o;
   return (
     <g>
       <path d={`M${-w},0 Q0,${curve - 5} ${w},0 Q0,${d + curve} ${-w},0Z`} fill="#4a1414"/>
@@ -69,7 +77,39 @@ function Mouth({o, expr}) {
   );
 }
 
-export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, tilt = 0, width = 900}) {
+const SHOULDER = {l: [168, 632], r: [432, 632]};
+const GESTURES = {
+  head: () => ({side: 'l', to: [252, 300], bend: -1}),
+  think: () => ({side: 'l', to: [300, 505], bend: 1}),
+  explain: (f) => ({side: 'r', to: [545 + Math.sin(f / 9) * 18, 690 + Math.sin(f / 6) * 14], bend: 1}),
+  shoulder: (f) => ({side: 'r', to: [640, 680 + Math.sin(f / 20) * 4], bend: 1}),
+};
+function Arm({side, to, bend, L, id}) {
+  const [sx, sy] = SHOULDER[side], a = 200, b = 185;
+  let dx = to[0] - sx, dy = to[1] - sy;
+  const k = Math.min(Math.hypot(dx, dy), a + b - 2) / Math.hypot(dx, dy);
+  dx *= k; dy *= k;
+  const d = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+  const al = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
+  const ex = sx + a * Math.cos(th + bend * al), ey = sy + a * Math.sin(th + bend * al), hx = sx + dx, hy = sy + dy;
+  const ang = (Math.atan2(hy - ey, hx - ex) * 180) / Math.PI;
+  const path = `M${sx},${sy} L${ex},${ey} L${hx},${hy}`;
+  return (
+    <g>
+      <path d={path} stroke={L.clothShade} strokeWidth={76} fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d={path} stroke={`url(#${id}-cloth)`} strokeWidth={64} fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+      <g transform={`translate(${hx} ${hy}) rotate(${ang - 90})`}>
+        <ellipse cx={0} cy={24} rx={25} ry={33} fill={L.skin} stroke={L.shade} strokeWidth={3}/>
+        <ellipse cx={side === 'l' ? 22 : -22} cy={12} rx={9} ry={19} fill={L.skin} stroke={L.shade} strokeWidth={2.5}
+                 transform={`rotate(${side === 'l' ? -25 : 25} ${side === 'l' ? 22 : -22} 12)`}/>
+        {[-12, 0, 12].map((x) => <path key={x} d={`M${x},40 L${x},52`} stroke={L.shade} strokeWidth={2} opacity={0.6}/>)}
+      </g>
+    </g>
+  );
+}
+
+export function Toon({who, expr = 'calm', f, mouth = 0, viseme = 'a', look = 0, lookY = 0, tilt = 0, width = 900,
+                      gesture, rim, rimSide = 1, wind = 0, nod = 0}) {
   const m = who === 'meera';
   const L = LOOKS[who];
   const id = `${who}${width}`;
@@ -78,10 +118,11 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
   const blink = ph < 7 ? Math.sin((ph / 7) * Math.PI) : 0;
   const open = Math.max(0.07, (expr === 'smile' ? 0.86 : 1) * (1 - blink));
   const head = Math.sin(f / 41) * 1.8 + tilt + mouth * Math.sin(f / 3.3) * 1.6;
-  const breathe = 1 + Math.sin(f / 23) * 0.012;
+  const breathe = 1 + Math.sin(f / 23) * (expr === 'worried' ? 0.026 : 0.012); // worried = slow heavy sighs
   const brow = expr === 'worried' ? {tilt: 13, lift: -2} : expr === 'smile' ? {tilt: -3, lift: -9} : {tilt: 2, lift: -3};
   const swing = Math.sin(f / 15) * 7;
-  const braid = Math.sin(f / 29) * 2.5 + head * 0.5;
+  const braid = Math.sin(f / 29) * 2.5 * (1 + wind * 2) + head * 0.5;
+  const g = gesture && GESTURES[gesture](f);
   return (
     <svg viewBox="0 0 600 1000" width={width} height={(width * 1000) / 600} style={{overflow: 'visible'}}>
       <defs>
@@ -96,6 +137,9 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
           <stop offset="82%" stopColor={L.skin}/>
           <stop offset="100%" stopColor={L.shade}/>
         </linearGradient>
+        <clipPath id={`${id}-fc`}><path d={FACE}/></clipPath>
+        <clipPath id={`${id}-rc`}><rect x={rimSide > 0 ? 330 : -100} y={0} width={400} height={1000}/></clipPath>
+        <filter id={`${id}-soft`}><feGaussianBlur stdDeviation={3}/></filter>
         <linearGradient id={`${id}-cloth`} x1="0" x2="0.3" y1="0" y2="1">
           <stop offset="0%" stopColor={L.cloth}/>
           <stop offset="100%" stopColor={L.clothShade}/>
@@ -109,6 +153,7 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
         <path d="M262,430 L262,580 Q300,606 338,580 L338,430Z" fill={L.skin}/>
         <ellipse cx={300} cy={500} rx={40} ry={22} fill={L.shade} opacity={0.7}/>
         <path d={TORSO} fill={`url(#${id}-cloth)`}/>
+        {rim && <path d={TORSO} fill="none" stroke={rim} strokeWidth={12} clipPath={`url(#${id}-rc)`} filter={`url(#${id}-soft)`} opacity={0.85}/>}
         <path d="M150,640 C130,720 118,820 112,1000 M450,640 C470,720 482,820 488,1000" stroke={L.clothShade} strokeWidth={5} fill="none" opacity={0.55}/>
         {m ? (
           <g>
@@ -130,7 +175,7 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
         )}
       </g>
 
-      <g transform={`rotate(${head} 300 470)`}>
+      <g transform={`translate(0 ${nod * Math.max(0, Math.sin(f / 9)) * 8}) rotate(${head} 300 470)`}>
         {m ? <path d="M184,332 C166,190 236,136 300,136 C364,136 434,190 416,332Z" fill={HAIR}/>
            : <path d="M182,330 C160,190 235,140 302,140 C372,140 448,190 420,330Z" fill={HAIR}/>}
         {[196, 404].map((x) => (
@@ -147,6 +192,8 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
           </g>
         ))}
         <path d={FACE} fill={`url(#${id}-face)`}/>
+        <ellipse cx={300} cy={258} rx={120} ry={36} fill={L.shade} opacity={0.5} clipPath={`url(#${id}-fc)`}/>
+        {rim && <path d={FACE} fill="none" stroke={rim} strokeWidth={10} clipPath={`url(#${id}-rc)`} filter={`url(#${id}-soft)`}/>}
         <ellipse cx={232} cy={404} rx={26} ry={12} fill="#ee7f86" opacity={m ? 0.38 : 0.22}/>
         <ellipse cx={368} cy={404} rx={26} ry={12} fill="#ee7f86" opacity={m ? 0.38 : 0.22}/>
         <Eye x={245} y={355} open={open} look={look} lookY={lookY} side={-1} meera={m} uid={id}/>
@@ -154,7 +201,7 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
         <Brow x={245} y={306} side={-1} meera={m} {...brow}/>
         <Brow x={355} y={306} side={1} meera={m} {...brow}/>
         <path d="M297,384 Q304,402 291,405" stroke={L.shade} strokeWidth={3} fill="none" strokeLinecap="round"/>
-        <g transform="translate(300 443)"><Mouth o={mouth} expr={expr}/></g>
+        <g transform="translate(300 443)"><Mouth o={mouth} expr={expr} shape={viseme}/></g>
         {m ? (
           <g>
             <path d="M300,262 L300,304" stroke="#f1dca6" strokeWidth={4} strokeLinecap="round"/>
@@ -172,6 +219,11 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
             <path d="M240,200 C270,186 330,183 362,198" stroke="#3a3a55" strokeWidth={6} fill="none" strokeLinecap="round"/>
           </g>
         )}
+        {wind > 0 && [-1, 1].map((sd) => {
+          const w = Math.sin(f / 6 + sd) * wind * 16;
+          return <path key={sd} d={`M${300 + sd * 96},236 Q${300 + sd * (142 + w)},330 ${300 + sd * (124 + w * 1.7)},${m ? 470 : 390}`}
+                       stroke={HAIR} strokeWidth={m ? 9 : 13} fill="none" strokeLinecap="round"/>;
+        })}
       </g>
 
       {m && (
@@ -184,6 +236,7 @@ export function Toon({who, expr = 'calm', f, mouth = 0, look = 0, lookY = 0, til
           <Jasmine x={428} y={520} s={0.8}/>
         </g>
       )}
+      {g && <Arm {...g} L={L} id={id}/>}
     </svg>
   );
 }

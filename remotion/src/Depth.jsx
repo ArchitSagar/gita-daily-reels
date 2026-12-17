@@ -6,7 +6,7 @@ export const DFPS = 30;
 export const depthFrames = (shots) => shots.reduce((a, s) => a + Math.round(s.dur * DFPS), 0);
 const ease = Easing.bezier(0.33, 0, 0.2, 1);
 
-function Layer({src, k, p, dir, f}) {
+export function Layer({src, k, p, dir, f}) {
   const scale = 1.06 + k * 0.16 * p;
   const x = dir * k * 55 * p + Math.sin(f / 40) * 4 * k;
   const y = -k * 25 * p;
@@ -16,7 +16,7 @@ function Layer({src, k, p, dir, f}) {
   );
 }
 
-const Rain = ({f}) => (
+export const Rain = ({f}) => (
   <svg width={1080} height={1920} style={{position: 'absolute'}}>
     {Array.from({length: 140}, (_, i) => {
       const sp = 50 + random(`r${i}`) * 40, len = 40 + random(`l${i}`) * 50;
@@ -25,7 +25,7 @@ const Rain = ({f}) => (
     })}
   </svg>
 );
-const Embers = ({f, color = '#ffb347'}) => (
+export const Embers = ({f, color = '#ffb347'}) => (
   <svg width={1080} height={1920} style={{position: 'absolute', mixBlendMode: 'screen'}}>
     {Array.from({length: 60}, (_, i) => {
       const y = 1950 - ((random(`ey${i}`) * 2000 + f * (3 + random(`ev${i}`) * 5)) % 2000);
@@ -39,12 +39,12 @@ const Embers = ({f, color = '#ffb347'}) => (
     })}
   </svg>
 );
-const Rays = ({f}) => (
+export const Rays = ({f}) => (
   <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.35,
     background: `repeating-conic-gradient(from ${f * 0.25}deg at 50% 62%, rgba(255,226,160,.55) 0deg 3deg, transparent 3deg 11deg)`,
     maskImage: 'radial-gradient(circle at 50% 62%, black 0%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle at 50% 62%, black 0%, transparent 70%)'}}/>
 );
-const Dust = ({f}) => (
+export const Dust = ({f}) => (
   <svg width={1080} height={1920} style={{position: 'absolute'}}>
     {Array.from({length: 70}, (_, i) => {
       const x = ((random(`dx${i}`) * 1300 - f * (5 + random(`dv${i}`) * 9)) % 1300 + 1300) % 1300 - 100;

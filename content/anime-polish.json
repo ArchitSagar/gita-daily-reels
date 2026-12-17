@@ -1,0 +1,82 @@
+{
+ "format": "relatable problem",
+ "review_flag": "Sample only. Sanskrit line typed from the well-known BG 2.47; check against gitasupersite.iitk.ac.in before posting.",
+ "lines": [
+  {
+   "who": "madhav",
+   "scene": "office",
+   "expr": "worried",
+   "show": "RESULT = 0 ?",
+   "say": "इतनी मेहनत की... फिर भी result zero. क्या फायदा?",
+   "bg": "bg/office",
+   "fx": "rain",
+   "shot": "solo",
+   "gesture": "head",
+   "rim": "#7fb8ff"
+  },
+  {
+   "who": "meera",
+   "scene": "ghat",
+   "expr": "smile",
+   "say": "माधव, यही सवाल अर्जुन ने भी पूछा था.",
+   "bg": "bg/ghat",
+   "fx": "embers",
+   "shot": "solo",
+   "gesture": "explain",
+   "rim": "#ffb070",
+   "wind": 0.6
+  },
+  {
+   "who": "meera",
+   "scene": "kurukshetra",
+   "expr": "calm",
+   "say": "तब कृष्ण ने कहा...",
+   "bg": "bg/battlefield",
+   "fx": "dust",
+   "shot": "none"
+  },
+  {
+   "who": "meera",
+   "scene": "shloka",
+   "expr": "calm",
+   "rate": "-10%",
+   "show": "कर्मण्येवाधिकारस्ते\nमा फलेषु कदाचन ।\n— श्रीमद्भगवद्गीता 2.47",
+   "say": "कर्मण्येवाधिकारस्ते, मा फलेषु कदाचन."
+  },
+  {
+   "who": "meera",
+   "scene": "terrace",
+   "expr": "calm",
+   "say": "मतलब, हक़ सिर्फ़ कर्म पर है, फल पर नहीं. Effort तुम्हारे हाथ में है, result नहीं.",
+   "bg": "bg/rooftop",
+   "shot": "duo",
+   "gesture": "explain",
+   "rim": "#a9bcff",
+   "wind": 0.4
+  },
+  {
+   "who": "madhav",
+   "scene": "terrace",
+   "expr": "smile",
+   "say": "तो बस अपना best दूँ... बाकी कृष्ण पे?",
+   "bg": "bg/rooftop",
+   "shot": "duo",
+   "gesture": "think",
+   "listen": "shoulder",
+   "rim": "#a9bcff",
+   "wind": 0.4
+  },
+  {
+   "who": "meera",
+   "scene": "sunrise",
+   "expr": "smile",
+   "show": "आज आप क्या छोड़ेंगे? 👇",
+   "say": "बिल्कुल. आज आप क्या छोड़ोगे? Comment करो. जय श्री कृष्ण.",
+   "bg": "bg/sunrise",
+   "shot": "duo",
+   "gesture": "explain",
+   "rim": "#ffd27a",
+   "wind": 0.5
+  }
+ ]
+}
