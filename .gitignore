@@ -4,3 +4,4 @@ client_secret*.json
 remotion/node_modules/
 remotion/public/day/
 remotion/public/anime/
+remotion/public/depth/
