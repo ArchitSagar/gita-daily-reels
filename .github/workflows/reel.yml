@@ -1,0 +1,75 @@
+# Daily: Claude's cloud routine pushes content/<date>.json -> this renders the reel,
+# sends it to your Telegram, then waits for your approval before posting anywhere.
+name: reel
+on:
+  push:
+    branches: [main]
+    paths: ["content/*.json"]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Day to render (YYYY-MM-DD). Empty = latest."
+        required: false
+
+concurrency: reel
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    outputs:
+      day: ${{ steps.pick.outputs.day }}
+    env:
+      TG_TOKEN: ${{ secrets.TG_TOKEN }}
+      TG_CHAT: ${{ secrets.TG_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pick
+        run: |
+          day="${{ inputs.date }}"
+          [ -n "$day" ] || day=$(ls content/*.json | sort | tail -1 | xargs basename -s .json)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg fonts-noto-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - run: python pipeline/render.py content/${{ steps.pick.outputs.day }}.json out/reel.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reel
+          path: out/reel.mp4
+          retention-days: 7
+      - name: Send preview to Telegram
+        if: env.TG_TOKEN != ''
+        run: |
+          f=content/${{ steps.pick.outputs.day }}.json
+          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          msg=$(jq -r --arg url "$url" '"🙏 Review: \(.source) — \(.theme)\n⚠️ Flag: \(if .review_flag == "" then "none" else .review_flag end)\n\n\(.caption)\n\nApprove or reject: \($url)"' "$f" | cut -c1-1000)
+          curl -sSf -F chat_id="$TG_CHAT" -F video=@out/reel.mp4 --form-string caption="$msg" \
+            "https://api.telegram.org/bot$TG_TOKEN/sendVideo" > /dev/null
+
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    environment: production # required reviewer = you; nothing posts until you tap Approve
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: reel
+      - run: python pipeline/publish.py content/${{ needs.render.outputs.day }}.json reel.mp4
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-17",
+  "source": "Bhagavad Gita 2.47",
+  "source_url": "https://www.gitasupersite.iitk.ac.in/srimad?language=dv&field_chapter_value=2&field_nsutra_value=47",
+  "shloka_sanskrit": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥",
+  "trusted_translation": "Your right is to action alone, never to its fruits. Do not let the fruit be your motive, and do not be attached to inaction.",
+  "theme": "work anxiety about results",
+  "format": "everyday situation",
+  "hook_style": "relatable question",
+  "sections": [
+    {"id": "hook", "pose": "thinking", "show": "Result की टेंशन?",
+     "say": "Office में पूरा दिन मेहनत, फिर भी appraisal का tension दिमाग से जाता ही नहीं?"},
+    {"id": "shloka", "pose": "namaste",
+     "show": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥\n— भगवद्गीता 2.47",
+     "say": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि। मतलब, तुम्हारा अधिकार सिर्फ़ कर्म पर है, फल पर नहीं। फल को कर्म की वजह मत बनाओ, और काम छोड़ देने से भी मत जुड़ो।"},
+    {"id": "story", "pose": "story", "show": "",
+     "say": "मेरे दोस्त रोहन की बात सुनो। हर presentation से पहले वो यही सोचता था, boss को पसंद आएगी या नहीं? इसी डर में उसकी तैयारी आधी रह जाती थी। फिर उसने तय किया, अब result नहीं, सिर्फ़ अपनी best तैयारी पर focus करेगा। अगली बार डर कम था, ध्यान पूरा था, और काम पहले से कहीं बेहतर हुआ।"},
+    {"id": "modern", "pose": "explain", "show": "मेरे control में क्या है?",
+     "say": "आज एक काम करो। अपनी to-do list के हर काम के आगे लिखो, मेरे control में क्या है? और पूरी energy बस उसी पर लगाओ।"},
+    {"id": "closing", "pose": "smile", "show": "कर्म तुम्हारा, फल भगवान का",
+     "say": "कर्म तुम्हारा, फल भगवान का। आप आज किस चिंता को छोड़ेंगे? Comment में बताइए। जय श्री कृष्ण।"}
+  ],
+  "caption": "Result की टेंशन छोड़ो, कर्म पर ध्यान दो। 🙏\nBhagavad Gita 2.47 — कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nआप आज किस चिंता को छोड़ेंगे? Comment में बताइए।",
+  "hashtags": ["#BhagavadGita", "#Gita247", "#Krishna", "#Karma", "#GitaWisdom", "#Reels", "#Shorts"],
+  "youtube_title": "Result ki tension? Bhagavad Gita 2.47 ka jawab",
+  "review_flag": "Sample day written for testing: Sanskrit typed from memory, not yet checked against the source_url."
+}
