@@ -1,0 +1,33 @@
+# One-off: checks the Kaggle key works and whether the account gets a free GPU. Run by hand.
+name: kaggle-check
+on: workflow_dispatch
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - run: pip install -q kaggle
+      - name: Log in (legacy key, else new-style API token)
+        run: |
+          if kaggle kernels list --mine --page-size 1 >/dev/null 2>&1; then echo "auth: key ok"
+          else
+            echo "KAGGLE_API_TOKEN=$KAGGLE_KEY" >> "$GITHUB_ENV"
+            KAGGLE_API_TOKEN="$KAGGLE_KEY" kaggle kernels list --mine --page-size 1 >/dev/null && echo "auth: token ok"
+          fi
+      - name: Run a tiny GPU notebook
+        run: |
+          mkdir k && cd k
+          printf 'import subprocess\nprint(subprocess.run(["nvidia-smi"],capture_output=True,text=True).stdout or "NO GPU")\n' > check.py
+          cat > kernel-metadata.json <<EOF
+          {"id": "$KAGGLE_USERNAME/gpu-check", "title": "gpu-check", "code_file": "check.py", "language": "python",
+           "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true}
+          EOF
+          kaggle kernels push -p . || exit 1
+          for i in $(seq 1 60); do
+            s=$(kaggle kernels status "$KAGGLE_USERNAME/gpu-check" 2>&1); echo "$s"
+            echo "$s" | grep -qiE 'complete|error|cancel' && break; sleep 15
+          done
+          kaggle kernels output "$KAGGLE_USERNAME/gpu-check" -p out && cat out/*.log | head -40
