@@ -4,6 +4,7 @@
 import fnmatch, gc, json, os, subprocess, sys, time, traceback
 
 os.environ["HF_HOME"] = "/tmp/hf"
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"  # 1st try OOMed by 0.9 GB from fragmentation
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "diffusers", "transformers", "accelerate", "peft",
                 "gguf", "ftfy", "imageio-ffmpeg", "sentencepiece"], check=True)
 
@@ -74,11 +75,12 @@ try:
     gc.collect()
     t["text_s"] = round(time.time() - s)
 
+    torch.cuda.empty_cache()
     s = time.time()
     frames = pipe(image=load_image(IMG).resize((832, 480)), prompt_embeds=pe.to("cuda:0", torch.float16),
-                  height=480, width=832, num_frames=81, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0,
+                  height=480, width=832, num_frames=49, num_inference_steps=4, guidance_scale=1.0, guidance_scale_2=1.0,
                   generator=torch.Generator("cuda:0").manual_seed(7)).frames[0]
-    t["clip_81f_832x480_s"] = round(time.time() - s)
+    t["clip_49f_832x480_s"] = round(time.time() - s)
     t["mean_pixel"] = float(frames.mean()) if hasattr(frames, "mean") else None  # ~0 means black (fp16 overflow)
     export_to_video(frames, f"{OUT}/clip.mp4", fps=16)
 except Exception:
