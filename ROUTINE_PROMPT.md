@@ -8,6 +8,10 @@ with a story and a modern-day lesson. Today's date is the run date (YYYY-MM-DD, 
 1. Read `history.json` (list of past days). Use the last 30 entries as past_topics.
 2. Choose today's verse yourself. Do not repeat a verse, theme, story type or hook style from past_topics.
    Rotate the format: epic story / everyday situation / question to the viewer / myth-vs-meaning.
+   Rotate the scripture: in every 7 days use about 4 Bhagavad Gita, 2 Upanishads (Isha, Kena, Katha,
+   Mundaka, Mandukya, Taittiriya, Chandogya, Brihadaranyaka...) and 1 Veda (Rig, Yajur, Sama, Atharva).
+   Check history.json so no scripture is skipped for more than 7 days.
+   For Vedic mantras, prefer well-known, widely translated ones; meanings vary more, so flag anything uncertain.
 3. Get the exact Sanskrit text and a translation from a trusted website. Never write a verse from memory.
    - Bhagavad Gita: https://www.gitasupersite.iitk.ac.in
    - Upanishads, Vedas: https://sanskritdocuments.org, https://www.wisdomlib.org
