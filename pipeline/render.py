@@ -29,10 +29,10 @@ MAX_CLIPS = 2  # shortcut: free ZeroGPU quota fits ~2 five-second clips a day; K
 STYLE = ", warm golden-hour light, stylized 3D animated film, smooth natural motion, same character, same outfit"
 
 
-async def tts(text, mp3):
+async def tts(text, mp3, voice=VOICE, rate=RATE):
     """Speak text into mp3; return word timings as [start_s, end_s, word]."""
     words, audio = [], bytearray()
-    async for ch in edge_tts.Communicate(text, VOICE, rate=RATE, boundary="WordBoundary").stream():
+    async for ch in edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary").stream():
         if ch["type"] == "audio":
             audio += ch["data"]
         elif ch["type"] == "WordBoundary":
@@ -43,10 +43,10 @@ async def tts(text, mp3):
     return words
 
 
-def speak(text, mp3):
+def speak(text, mp3, voice=VOICE, rate=RATE):
     for attempt in range(5):  # the free voice service sometimes drops a connection
         try:
-            return asyncio.run(tts(text, mp3))
+            return asyncio.run(tts(text, mp3, voice, rate))
         except Exception as e:
             if attempt == 4:
                 raise
