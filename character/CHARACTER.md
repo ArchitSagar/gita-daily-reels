@@ -8,7 +8,7 @@ Gita, Vedas and Upanishads, and tells the stories. Graceful and dignified, never
 
 Both are devotees, never shown as Krishna or any deity. Same room, same 3D animated-film style in every image.
 
-## Madhav (done): `thinking.png`, `namaste.png`, `story.png`, `explain.png`, `smile.png`
+## Madhav (done, new realistic-3D style matching Meera): `thinking.png`, `namaste.png`, `story.png`, `explain.png`, `smile.png`
 
 ## Meera: make 5 images in Gemini, save here as PNG
 Files: `meera_explain.png`, `meera_namaste.png`, `meera_story.png`, `meera_listen.png`, `meera_smile.png`.
