@@ -1,7 +1,9 @@
 # Reel formats (rotate; never the same format two days in a row)
 
 Every format still has: a hook in the first 2 seconds, one verified verse with its reference on screen,
-its real context in one line, and one concrete thing to do today. 40 seconds.
+its real context in one line, and one concrete thing to do today.
+Length 30-40 seconds. Up to 55 seconds only for a story with real suspense (formats 2, 3): a cliffhanger hook
+and a twist or reveal the viewer waits for. Never pad a reel to make it longer.
 
 | # | Format | Hook example | Who leads | Visual world |
 |---|--------|--------------|-----------|--------------|
