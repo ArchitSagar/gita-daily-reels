@@ -25,7 +25,7 @@ try:
     # repo pins torch 2.5.1 / py3.10; Kaggle is py3.13, so use an isolated env
     sh(f"pip install -q uv && git clone -q --depth 1 https://github.com/bytedance/LatentSync {LS} && "
        f"uv venv -q -p 3.10 /tmp/lsenv", "setup")
-    sh(f"cd {LS} && uv pip install -q --index-strategy unsafe-best-match --python {PY} -r requirements.txt", "deps")
+    sh(f"cd {LS} && sed -i 's/^mediapipe==.*/mediapipe/' requirements.txt && uv pip install -q --index-strategy unsafe-best-match --python {PY} -r requirements.txt", "deps")
     sh(f"cd {LS} && {PY} -c \"from huggingface_hub import hf_hub_download as d; "
        f"[d('ByteDance/LatentSync-1.5', f, local_dir='checkpoints') for f in ('latentsync_unet.pt', 'whisper/tiny.pt')]\"", "ckpt")
     for who, x in CROPS.items():
